@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>My Applications — MMDU Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col flex-shrink-0">
+        <div class="px-6 py-5 border-b border-slate-700">
+            <h1 class="text-lg font-bold">MMDU Portal</h1>
+            <p class="text-xs text-slate-400 mt-1">Training & Placement Cell</p>
+        </div>
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-green-500 flex items-center justify-center text-sm font-bold"
+                 th:text="${#strings.substring(student.fullName != null ? student.fullName : 'S', 0, 1)}">S</div>
+            <div>
+                <p class="text-sm font-semibold" th:text="${student.fullName ?: student.rollNo}">Student</p>
+                <p class="text-xs text-slate-400" th:text="${student.rollNo}">Roll No</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1">
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-2">Menu</p>
+            <a href="/student/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📊</span> Dashboard</a>
+            <a href="/student/jobs" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>💼</span> Job Drives</a>
+            <a href="/student/my-applications" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white bg-white/15 border-l-4 border-green-400 transition"><span>📋</span> My Applications</a>
+            <a href="/student/profile" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>👤</span> My Profile</a>
+        </nav>
+        <div class="px-3 py-4 border-t border-slate-700">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-900/20 transition"><span>🚪</span> Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-white border-b px-8 py-4 sticky top-0 z-10">
+            <h2 class="text-xl font-bold text-slate-800">My Applications</h2>
+            <p class="text-sm text-slate-500">Track your application status</p>
+        </header>
+
+        <div class="p-8">
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm text-center">
+                    <p class="text-2xl font-bold text-blue-600"
+                       th:text="${#lists.size(applications)}">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Total Applied</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm text-center">
+                    <p class="text-2xl font-bold text-yellow-600"
+                       th:text="${#lists.size(applications.?[status == 'SHORTLISTED'])}">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Shortlisted</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm text-center">
+                    <p class="text-2xl font-bold text-purple-600"
+                       th:text="${#lists.size(applications.?[status == 'INTERVIEW_SCHEDULED'])}">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Interview</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm text-center">
+                    <p class="text-2xl font-bold text-green-600"
+                       th:text="${#lists.size(applications.?[status == 'SELECTED'])}">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Selected</p>
+                </div>
+            </div>
+
+            <!-- Empty -->
+            <div th:if="${#lists.isEmpty(applications)}"
+                 class="bg-white rounded-xl p-16 text-center shadow-sm border border-gray-100">
+                <p class="text-4xl mb-4">📭</p>
+                <p class="font-semibold text-slate-600">No applications yet.</p>
+                <a href="/student/jobs" class="text-green-600 hover:underline text-sm mt-2 inline-block">Browse Job Drives →</a>
+            </div>
+
+            <!-- Application Cards -->
+            <div class="space-y-4">
+                <div th:each="app : ${applications}"
+                     class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-lg" th:text="${app.job.companyName}"></h3>
+                            <p class="text-slate-500 text-sm" th:text="${app.job.jobRole}"></p>
+                            <p class="text-xs text-green-600 font-medium mt-1"
+                               th:text="${app.job.ctc != null ? app.job.ctc + ' LPA' : ''}"></p>
+                        </div>
+                        <!-- Status Badge -->
+                        <span th:switch="${app.status}">
+                            <span th:case="'APPLIED'" class="bg-blue-100 text-blue-700 text-xs px-3 py-1.5 rounded-full font-semibold">📨 APPLIED</span>
+                            <span th:case="'SHORTLISTED'" class="bg-yellow-100 text-yellow-700 text-xs px-3 py-1.5 rounded-full font-semibold">⭐ SHORTLISTED</span>
+                            <span th:case="'INTERVIEW_SCHEDULED'" class="bg-purple-100 text-purple-700 text-xs px-3 py-1.5 rounded-full font-semibold">📅 INTERVIEW SCHEDULED</span>
+                            <span th:case="'SELECTED'" class="bg-green-100 text-green-700 text-xs px-3 py-1.5 rounded-full font-semibold">✅ SELECTED</span>
+                            <span th:case="'REJECTED'" class="bg-red-100 text-red-700 text-xs px-3 py-1.5 rounded-full font-semibold">❌ REJECTED</span>
+                            <span th:case="*" class="bg-gray-100 text-gray-600 text-xs px-3 py-1.5 rounded-full font-semibold" th:text="${app.status}"></span>
+                        </span>
+                    </div>
+
+                    <!-- Progress Tracker -->
+                    <div class="flex items-center gap-1 mb-4">
+                        <div th:classappend="${#lists.contains({'APPLIED','SHORTLISTED','INTERVIEW_SCHEDULED','SELECTED','REJECTED'}, app.status)} ? 'bg-blue-500' : 'bg-gray-200'"
+                             class="flex-1 h-2 rounded-full"></div>
+                        <div th:classappend="${#lists.contains({'SHORTLISTED','INTERVIEW_SCHEDULED','SELECTED'}, app.status)} ? 'bg-yellow-500' : 'bg-gray-200'"
+                             class="flex-1 h-2 rounded-full"></div>
+                        <div th:classappend="${#lists.contains({'INTERVIEW_SCHEDULED','SELECTED'}, app.status)} ? 'bg-purple-500' : 'bg-gray-200'"
+                             class="flex-1 h-2 rounded-full"></div>
+                        <div th:classappend="${app.status == 'SELECTED'} ? 'bg-green-500' : (${app.status == 'REJECTED'} ? 'bg-red-500' : 'bg-gray-200')"
+                             class="flex-1 h-2 rounded-full"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-400 mb-4">
+                        <span>Applied</span>
+                        <span>Shortlisted</span>
+                        <span>Interview</span>
+                        <span>Result</span>
+                    </div>
+
+                    <!-- Interview Details -->
+                    <div th:if="${app.interviewDateTime != null}"
+                         class="bg-purple-50 rounded-lg p-3 mb-3 text-sm">
+                        <p class="font-semibold text-purple-700 mb-1">📅 Interview Scheduled</p>
+                        <p class="text-purple-600">
+                            <span th:text="${#temporals.format(app.interviewDateTime, 'dd MMM yyyy, hh:mm a')}"></span>
+                        </p>
+                        <p class="text-purple-600" th:if="${app.interviewVenue != null}">
+                            📍 <span th:text="${app.interviewVenue}"></span>
+                        </p>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div th:if="${app.remarks != null}" class="bg-gray-50 rounded-lg p-3 text-sm text-slate-500">
+                        💬 <span th:text="${app.remarks}"></span>
+                    </div>
+
+                    <!-- Applied date -->
+                    <p class="text-xs text-slate-400 mt-3"
+                       th:text="'Applied: ' + (${app.appliedAt} != null ? ${#temporals.format(app.appliedAt, 'dd MMM yyyy')} : '—')"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

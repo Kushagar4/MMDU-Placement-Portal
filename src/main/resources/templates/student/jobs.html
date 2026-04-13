@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Job Drives — MMDU Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col flex-shrink-0">
+        <div class="px-6 py-5 border-b border-slate-700">
+            <h1 class="text-lg font-bold">MMDU Portal</h1>
+            <p class="text-xs text-slate-400 mt-1">Training & Placement Cell</p>
+        </div>
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-green-500 flex items-center justify-center text-sm font-bold"
+                 th:text="${#strings.substring(student.fullName != null ? student.fullName : 'S', 0, 1)}">S</div>
+            <div>
+                <p class="text-sm font-semibold" th:text="${student.fullName ?: student.rollNo}">Student</p>
+                <p class="text-xs text-slate-400" th:text="${student.rollNo}">Roll No</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1">
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-2">Menu</p>
+            <a href="/student/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📊</span> Dashboard</a>
+            <a href="/student/jobs" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white bg-white/15 border-l-4 border-green-400 transition"><span>💼</span> Job Drives</a>
+            <a href="/student/my-applications" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📋</span> My Applications</a>
+            <a href="/student/profile" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>👤</span> My Profile</a>
+        </nav>
+        <div class="px-3 py-4 border-t border-slate-700">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-900/20 transition"><span>🚪</span> Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-white border-b px-8 py-4 sticky top-0 z-10 flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">Job Drives</h2>
+                <p class="text-sm text-slate-500">Showing only drives you are eligible for</p>
+            </div>
+            <span class="bg-orange-100 text-orange-700 text-xs font-semibold px-3 py-1.5 rounded-full"
+                  th:text="${#lists.size(eligibleJobs)} + ' drives open'"></span>
+        </header>
+
+        <div class="p-8">
+            <!-- Flash -->
+            <div th:if="${success}" class="bg-green-50 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm" th:text="${success}"></div>
+            <div th:if="${error}" class="bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm" th:text="${error}"></div>
+
+            <!-- Empty -->
+            <div th:if="${#lists.isEmpty(eligibleJobs)}" class="bg-white rounded-xl p-16 text-center shadow-sm border border-gray-100">
+                <p class="text-4xl mb-4">📭</p>
+                <p class="font-semibold text-slate-600">No eligible job drives right now.</p>
+                <p class="text-sm text-slate-400 mt-1">Check back later or contact your placement coordinator.</p>
+            </div>
+
+            <!-- Job Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div th:each="job : ${eligibleJobs}"
+                     class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition">
+
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-lg" th:text="${job.companyName}"></h3>
+                            <p class="text-slate-500 text-sm mt-0.5" th:text="${job.jobRole}"></p>
+                        </div>
+                        <span class="bg-green-100 text-green-700 text-xs font-semibold px-2.5 py-1 rounded-full">OPEN</span>
+                    </div>
+
+                    <p th:if="${job.jobDescription != null}"
+                       class="text-sm text-slate-600 mb-4 line-clamp-2" th:text="${job.jobDescription}"></p>
+
+                    <div class="grid grid-cols-2 gap-2 mb-4 text-sm">
+                        <div class="bg-gray-50 rounded-lg p-2.5">
+                            <p class="text-xs text-slate-400">CTC</p>
+                            <p class="font-semibold text-slate-700" th:text="${job.ctc != null ? job.ctc + ' LPA' : 'Not disclosed'}"></p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-2.5">
+                            <p class="text-xs text-slate-400">Min CGPA</p>
+                            <p class="font-semibold text-slate-700" th:text="${job.minCgpa != null ? job.minCgpa : 'No criteria'}"></p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-2.5">
+                            <p class="text-xs text-slate-400">Mode</p>
+                            <p class="font-semibold text-slate-700" th:text="${job.driveMode}"></p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-2.5">
+                            <p class="text-xs text-slate-400">Last Date</p>
+                            <p class="font-semibold text-slate-700" th:text="${job.lastDateToApply != null ? job.lastDateToApply : 'Open'}"></p>
+                        </div>
+                    </div>
+
+                    <div th:if="${job.eligibleBranches != null}" class="mb-4">
+                        <p class="text-xs text-slate-400 mb-1">Eligible Branches</p>
+                        <p class="text-xs text-slate-600 font-medium" th:text="${job.eligibleBranches}"></p>
+                    </div>
+
+                    <!-- Already Applied -->
+                    <div th:if="${appliedJobIds.contains(job.id)}"
+                         class="w-full bg-gray-100 text-gray-500 py-2.5 rounded-lg text-sm font-semibold text-center">
+                        ✅ Already Applied
+                    </div>
+
+                    <!-- ✅ FIXED: Inline mini-form per card — no JS data passing needed -->
+                    <form th:unless="${appliedJobIds.contains(job.id)}"
+                          th:id="'previewForm_' + ${job.id}"
+                          th:action="@{/student/jobs/{id}/apply(id=${job.id})}"
+                          method="post"
+                          style="display:none">
+                        <input type="hidden" name="applyMode" th:id="'mode_' + ${job.id}" value="saved"/>
+                        <input type="hidden" name="phone"        th:value="${student.phone}"/>
+                        <input type="hidden" name="email"        th:value="${student.email}"/>
+                        <input type="hidden" name="resumeLink"   th:value="${student.resumeLink}"/>
+                        <input type="hidden" name="linkedinLink" th:value="${student.linkedinLink}"/>
+                        <input type="hidden" name="githubLink"   th:value="${student.githubLink}"/>
+                    </form>
+
+                    <button th:unless="${appliedJobIds.contains(job.id)}"
+                            th:onclick="'openModal(' + ${job.id} + ')'"
+                            class="w-full bg-green-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-green-700 transition">
+                        🚀 Apply Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ── APPLY MODAL ─────────────────────────────────────────────── -->
+<div id="applyModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-8 w-full max-w-lg shadow-2xl max-h-screen overflow-y-auto">
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg font-bold text-slate-800">Apply for Job</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+        </div>
+        <p id="applyJobTitle" class="text-sm text-slate-500 mb-4"></p>
+
+        <!-- Mode Toggle -->
+        <div class="flex gap-3 mb-5">
+            <button id="btnSaved" onclick="setMode('saved')"
+                    class="flex-1 py-2.5 rounded-lg text-sm font-semibold border-2 border-green-500 bg-green-50 text-green-700 transition">
+                📁 Use Saved Data
+            </button>
+            <button id="btnNew" onclick="setMode('new')"
+                    class="flex-1 py-2.5 rounded-lg text-sm font-semibold border-2 border-gray-200 bg-white text-slate-600 transition">
+                ✏️ Enter New Data
+            </button>
+        </div>
+
+        <!-- Saved Data Preview -->
+        <div id="savedPreview" class="mb-4">
+            <div class="bg-gray-50 rounded-xl p-4 text-sm space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Roll No</span>
+                    <span class="font-medium text-slate-700" th:text="${student.rollNo}"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Phone</span>
+                    <span class="font-medium text-slate-700" th:text="${student.phone ?: 'Not set'}"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Email</span>
+                    <span class="font-medium text-slate-700 break-all" th:text="${student.email ?: 'Not set'}"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Resume</span>
+                    <a th:if="${student.resumeLink != null}" th:href="${student.resumeLink}" target="_blank"
+                       class="text-blue-600 hover:underline text-xs">View Resume</a>
+                    <span th:unless="${student.resumeLink != null}" class="text-slate-400 italic text-xs">Not added</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">LinkedIn</span>
+                    <span class="font-medium text-slate-700 text-xs" th:text="${student.linkedinLink ?: 'Not set'}"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">GitHub</span>
+                    <span class="font-medium text-slate-700 text-xs" th:text="${student.githubLink ?: 'Not set'}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Data Form (separate POST form) -->
+        <form id="newDataForm" method="post" style="display:none">
+            <input type="hidden" name="applyMode" value="new"/>
+            <div class="bg-blue-50 rounded-lg p-3 text-xs text-blue-700 mb-3">
+                ℹ️ These details will also update your saved profile.
+            </div>
+            <div class="space-y-3 mb-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Phone</label>
+                    <input type="text" name="phone" th:value="${student.phone}" placeholder="10-digit number"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-green-400"/>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+                    <input type="email" name="email" th:value="${student.email}"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-green-400"/>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Resume Link</label>
+                    <input type="url" name="resumeLink" th:value="${student.resumeLink}" placeholder="Google Drive / OneDrive link"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-green-400"/>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">LinkedIn</label>
+                    <input type="url" name="linkedinLink" th:value="${student.linkedinLink}" placeholder="https://linkedin.com/in/..."
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-green-400"/>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">GitHub</label>
+                    <input type="url" name="githubLink" th:value="${student.githubLink}" placeholder="https://github.com/..."
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-green-400"/>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-green-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-green-700 transition">
+                    🚀 Confirm & Apply
+                </button>
+                <button type="button" onclick="closeModal()"
+                        class="flex-1 bg-gray-100 text-slate-700 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition">
+                    Cancel
+                </button>
+            </div>
+        </form>
+
+        <!-- Saved mode confirm button -->
+        <div id="savedConfirm">
+            <div class="flex gap-3 mt-4">
+                <button id="confirmSavedBtn" onclick="submitSaved()"
+                        class="flex-1 bg-green-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-green-700 transition">
+                    🚀 Confirm & Apply
+                </button>
+                <button type="button" onclick="closeModal()"
+                        class="flex-1 bg-gray-100 text-slate-700 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentJobId = null;
+
+    function openModal(jobId) {
+        currentJobId = jobId;
+        document.getElementById('applyModal').classList.remove('hidden');
+        setMode('saved');
+    }
+
+    function closeModal() {
+        document.getElementById('applyModal').classList.add('hidden');
+        currentJobId = null;
+    }
+
+    function setMode(mode) {
+        const savedPreview  = document.getElementById('savedPreview');
+        const savedConfirm  = document.getElementById('savedConfirm');
+        const newDataForm   = document.getElementById('newDataForm');
+        const btnSaved      = document.getElementById('btnSaved');
+        const btnNew        = document.getElementById('btnNew');
+
+        if (mode === 'saved') {
+            savedPreview.style.display = 'block';
+            savedConfirm.style.display = 'block';
+            newDataForm.style.display  = 'none';
+            btnSaved.className = 'flex-1 py-2.5 rounded-lg text-sm font-semibold border-2 border-green-500 bg-green-50 text-green-700 transition';
+            btnNew.className   = 'flex-1 py-2.5 rounded-lg text-sm font-semibold border-2 border-gray-200 bg-white text-slate-600 transition';
+        } else {
+            savedPreview.style.display = 'none';
+            savedConfirm.style.display = 'none';
+            newDataForm.style.display  = 'block';
+            newDataForm.action = '/student/jobs/' + currentJobId + '/apply';
+            btnNew.className   = 'flex-1 py-2.5 rounded-lg text-sm font-semibold border-2 border-green-500 bg-green-50 text-green-700 transition';
+            btnSaved.className = 'flex-1 py-2.5 rounded-lg text-sm font-semibold border-2 border-gray-200 bg-white text-slate-600 transition';
+        }
+    }
+
+    function submitSaved() {
+        if (!currentJobId) return;
+        const form = document.getElementById('previewForm_' + currentJobId);
+        if (form) {
+            document.getElementById('mode_' + currentJobId).value = 'saved';
+            form.submit();
+        }
+    }
+</script>
+</body>
+</html>

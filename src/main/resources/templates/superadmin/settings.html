@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Settings — MMDU Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col flex-shrink-0">
+        <div class="px-6 py-5 border-b border-slate-700">
+            <h1 class="text-lg font-bold">MMDU Portal</h1>
+            <p class="text-xs text-slate-400 mt-1">Training & Placement Dept.</p>
+        </div>
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-blue-500 flex items-center justify-center text-sm font-bold">SA</div>
+            <div>
+                <p class="text-sm font-semibold">Super Admin</p>
+                <p class="text-xs text-slate-400">ROLE_SUPERADMIN</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-2">Main</p>
+            <a href="/superadmin/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📊</span> Dashboard</a>
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-4">Management</p>
+            <a href="/superadmin/admins" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>👤</span> Manage Admins</a>
+            <a href="/superadmin/students" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>🎓</span> Manage Students</a>
+            <a href="/superadmin/bulk-create" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>⚡</span> Bulk Create Students</a>
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-4">Placement</p>
+            <a href="/superadmin/jobs" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>💼</span> Job Drives</a>
+            <a href="/superadmin/reports" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📈</span> Reports</a>
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-4">System</p>
+            <a href="/superadmin/notices" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📢</span> Notices</a>
+            <a href="/superadmin/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white bg-white/15 border-l-4 border-blue-400 transition"><span>⚙️</span> Settings</a>
+            <a href="/superadmin/audit-logs"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>📋</span> Audit Logs
+            </a>
+        </nav>
+        <div class="px-3 py-4 border-t border-slate-700">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-900/20 transition"><span>🚪</span> Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-white border-b px-8 py-4 sticky top-0 z-10">
+            <h2 class="text-xl font-bold text-slate-800">Settings</h2>
+            <p class="text-sm text-slate-500">Portal configuration and preferences</p>
+        </header>
+
+        <div class="p-8 space-y-6">
+
+            <!-- Flash Messages -->
+            <div th:if="${success}"
+                 class="bg-green-50 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg text-sm"
+                 th:text="${success}"></div>
+            <div th:if="${error}"
+                 class="bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg text-sm"
+                 th:text="${error}"></div>
+
+            <!-- Account Info -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-4">Account Info</h3>
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-full bg-blue-500 flex items-center justify-center text-white text-xl font-bold">SA</div>
+                    <div>
+                        <p class="font-bold text-slate-800 text-base" th:text="${username}">superadmin</p>
+                        <span class="inline-block mt-1 bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded-full font-semibold">
+                            ROLE_SUPERADMIN
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portal Info -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-4">Portal Information</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Portal Name</label>
+                        <input type="text" value="MMDU Placement Portal" disabled
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50 text-slate-500"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">University</label>
+                        <input type="text" value="Maharishi Markandeshwar Deemed University" disabled
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50 text-slate-500"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Server Port</label>
+                        <input type="text" value="8081" disabled
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50 text-slate-500"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Database</label>
+                        <input type="text" value="PostgreSQL — officalmmduPlacementPortal" disabled
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50 text-slate-500"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change Password -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-1">Change Password</h3>
+                <p class="text-sm text-slate-400 mb-5">Use a strong password with letters, numbers and symbols.</p>
+
+                <form th:action="@{/superadmin/settings/change-password}"
+                      method="post" class="space-y-4 max-w-md">
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">
+                            Current Password <span class="text-red-400">*</span>
+                        </label>
+                        <input type="password"
+                               name="oldPassword"
+                               required
+                               placeholder="Enter current password"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">
+                            New Password <span class="text-red-400">*</span>
+                        </label>
+                        <input type="password"
+                               name="newPassword"
+                               id="newPassword"
+                               required
+                               minlength="6"
+                               placeholder="Min. 6 characters"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">
+                            Confirm New Password <span class="text-red-400">*</span>
+                        </label>
+                        <input type="password"
+                               name="confirmPassword"
+                               id="confirmPassword"
+                               required
+                               placeholder="Re-enter new password"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100"/>
+                        <p id="matchWarning" class="text-xs text-red-500 mt-1 hidden">
+                            Passwords do not match.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-700">
+                        ⚠️ After changing your password, you will need to log in again.
+                    </div>
+
+                    <button type="submit" id="submitBtn"
+                            class="bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+                        🔒 Update Password
+                    </button>
+
+                </form>
+            </div>
+
+            <!-- System Info -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-4">System Info</h3>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-500 mb-1">Framework</p>
+                        <p class="font-semibold text-slate-700">Spring Boot 3.5.x</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-500 mb-1">Java Version</p>
+                        <p class="font-semibold text-slate-700">Java 21 (LTS)</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-500 mb-1">Template Engine</p>
+                        <p class="font-semibold text-slate-700">Thymeleaf 3.1</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-500 mb-1">Security</p>
+                        <p class="font-semibold text-slate-700">Spring Security 6.x</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    const newPwd     = document.getElementById('newPassword');
+    const confirmPwd = document.getElementById('confirmPassword');
+    const warning    = document.getElementById('matchWarning');
+    const submitBtn  = document.getElementById('submitBtn');
+
+    function checkMatch() {
+        if (confirmPwd.value.length === 0) {
+            warning.classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            return;
+        }
+        if (newPwd.value !== confirmPwd.value) {
+            warning.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+            warning.classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+    }
+
+    newPwd.addEventListener('input', checkMatch);
+    confirmPwd.addEventListener('input', checkMatch);
+</script>
+
+</body>
+</html>

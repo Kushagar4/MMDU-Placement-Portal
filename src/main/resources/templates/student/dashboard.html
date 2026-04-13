@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Student Dashboard — MMDU Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col flex-shrink-0">
+        <div class="px-6 py-5 border-b border-slate-700">
+            <h1 class="text-lg font-bold">MMDU Portal</h1>
+            <p class="text-xs text-slate-400 mt-1">Training & Placement Cell</p>
+        </div>
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-green-500 flex items-center justify-center text-sm font-bold"
+                 th:text="${#strings.substring(student.fullName != null ? student.fullName : 'S', 0, 1)}">S</div>
+            <div>
+                <p class="text-sm font-semibold" th:text="${student.fullName ?: student.rollNo}">Student</p>
+                <p class="text-xs text-slate-400" th:text="${student.rollNo}">Roll No</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1">
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-2">Menu</p>
+            <a href="/student/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white bg-white/15 border-l-4 border-green-400 transition"><span>📊</span> Dashboard</a>
+            <a href="/student/jobs" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>💼</span> Job Drives</a>
+            <a href="/student/my-applications" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📋</span> My Applications</a>
+            <a href="/student/profile" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>👤</span> My Profile</a>
+        </nav>
+        <div class="px-3 py-4 border-t border-slate-700">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-900/20 transition"><span>🚪</span> Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-white border-b px-8 py-4 sticky top-0 z-10 flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">Welcome, <span th:text="${student.fullName ?: student.rollNo}">Student</span> 👋</h2>
+                <p class="text-sm text-slate-500" th:text="${student.branch} + ' | ' + ${student.batch}">Branch | Batch</p>
+            </div>
+            <span th:if="${placed}" class="bg-green-100 text-green-700 text-xs font-semibold px-3 py-1.5 rounded-full">✅ Placed</span>
+            <span th:unless="${placed}" class="bg-yellow-100 text-yellow-700 text-xs font-semibold px-3 py-1.5 rounded-full">🔍 Looking for Opportunities</span>
+        </header>
+
+        <div class="p-8">
+            <!-- Flash -->
+            <div th:if="${success}" class="bg-green-50 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm" th:text="${success}"></div>
+            <div th:if="${error}" class="bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm" th:text="${error}"></div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-xl mb-3">📋</div>
+                    <p class="text-2xl font-bold text-slate-800" th:text="${student.cgpa ?: 'N/A'}">N/A</p>
+                    <p class="text-xs text-slate-500 mt-1">Current CGPA</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center text-xl mb-3">💼</div>
+                    <p class="text-2xl font-bold text-slate-800" th:text="${totalJobs}">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Eligible Jobs</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center text-xl mb-3">📨</div>
+                    <p class="text-2xl font-bold text-slate-800" th:text="${appliedCount}">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Applied</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <div class="w-10 h-10 bg-yellow-100 rounded-xl flex items-center justify-center text-xl mb-3">⭐</div>
+                    <p class="text-2xl font-bold text-slate-800" th:text="${shortlistedCount}">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Shortlisted</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Eligible Jobs -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-700">Eligible Job Drives</h3>
+                        <a href="/student/jobs" class="text-xs text-blue-600 hover:underline">View all →</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(eligibleJobs)}" class="p-8 text-center text-slate-400 italic text-sm">No eligible job drives at the moment.</div>
+                    <div th:each="job : ${eligibleJobs}" class="px-6 py-4 border-b border-gray-50 hover:bg-gray-50 transition">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="font-semibold text-slate-800" th:text="${job.companyName}"></p>
+                                <p class="text-sm text-slate-500 mt-0.5" th:text="${job.jobRole}"></p>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="bg-green-50 text-green-700 text-xs px-2 py-0.5 rounded-full" th:text="${job.ctc != null ? job.ctc + ' LPA' : 'CTC N/A'}"></span>
+                                    <span class="bg-blue-50 text-blue-700 text-xs px-2 py-0.5 rounded-full" th:text="${job.driveMode}"></span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 text-right" th:text="${job.lastDateToApply != null ? job.lastDateToApply : ''}"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Applications -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-700">Recent Applications</h3>
+                        <a href="/student/my-applications" class="text-xs text-blue-600 hover:underline">View all →</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentApps)}" class="p-8 text-center text-slate-400 italic text-sm">
+                        No applications yet.
+                        <a href="/student/jobs" class="text-green-500 hover:underline ml-1">Apply now →</a>
+                    </div>
+                    <div th:each="app : ${recentApps}" class="px-6 py-4 border-b border-gray-50 hover:bg-gray-50 transition">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold text-slate-800 text-sm" th:text="${app.job.companyName}"></p>
+                                <p class="text-xs text-slate-500" th:text="${app.job.jobRole}"></p>
+                            </div>
+                            <span th:switch="${app.status}">
+                                <span th:case="'APPLIED'" class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-semibold">APPLIED</span>
+                                <span th:case="'SHORTLISTED'" class="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full font-semibold">SHORTLISTED</span>
+                                <span th:case="'INTERVIEW_SCHEDULED'" class="bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full font-semibold">INTERVIEW</span>
+                                <span th:case="'SELECTED'" class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-semibold">SELECTED ✅</span>
+                                <span th:case="'REJECTED'" class="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full font-semibold">REJECTED</span>
+                                <span th:case="*" class="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full font-semibold" th:text="${app.status}"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notices -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden lg:col-span-2">
+                    <div class="px-6 py-4 border-b border-gray-100">
+                        <h3 class="font-bold text-slate-700">Recent Notices</h3>
+                    </div>
+                    <div th:if="${#lists.isEmpty(notices)}" class="p-8 text-center text-slate-400 italic text-sm">No notices posted yet.</div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2">
+                        <div th:each="notice : ${notices}" class="px-6 py-4 border-b border-gray-50 hover:bg-gray-50 transition">
+                            <div class="flex items-start gap-3">
+                                <span class="text-lg mt-0.5">📢</span>
+                                <div>
+                                    <p class="font-semibold text-slate-800 text-sm" th:text="${notice.title}"></p>
+                                    <p class="text-xs text-slate-500 mt-1 line-clamp-2" th:text="${notice.content}"></p>
+                                    <p class="text-xs text-slate-400 mt-1" th:text="${#temporals.format(notice.createdAt, 'dd MMM yyyy')}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

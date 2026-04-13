@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>My Profile — MMDU Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col flex-shrink-0">
+        <div class="px-6 py-5 border-b border-slate-700">
+            <h1 class="text-lg font-bold">MMDU Portal</h1>
+            <p class="text-xs text-slate-400 mt-1">Training & Placement Cell</p>
+        </div>
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-green-500 flex items-center justify-center text-sm font-bold"
+                 th:text="${#strings.substring(student.fullName != null ? student.fullName : 'S', 0, 1)}">S</div>
+            <div>
+                <p class="text-sm font-semibold" th:text="${student.fullName ?: student.rollNo}">Student</p>
+                <p class="text-xs text-slate-400" th:text="${student.rollNo}">Roll No</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1">
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-2">Menu</p>
+            <a href="/student/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📊</span> Dashboard</a>
+            <a href="/student/jobs" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>💼</span> Job Drives</a>
+            <a href="/student/my-applications" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition"><span>📋</span> My Applications</a>
+            <a href="/student/profile" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white bg-white/15 border-l-4 border-green-400 transition"><span>👤</span> My Profile</a>
+        </nav>
+        <div class="px-3 py-4 border-t border-slate-700">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-900/20 transition"><span>🚪</span> Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-white border-b px-8 py-4 sticky top-0 z-10">
+            <h2 class="text-xl font-bold text-slate-800">My Profile</h2>
+            <p class="text-sm text-slate-500">Update your placement profile</p>
+        </header>
+
+        <div class="p-8 max-w-3xl space-y-6">
+
+            <!-- Flash -->
+            <div th:if="${success}" class="bg-green-50 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg text-sm" th:text="${success}"></div>
+            <div th:if="${error}" class="bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg text-sm" th:text="${error}"></div>
+
+            <!-- Profile Header -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center gap-5">
+                    <div class="w-20 h-20 rounded-full bg-green-500 flex items-center justify-center text-white text-3xl font-bold"
+                         th:text="${#strings.substring(student.fullName != null ? student.fullName : 'S', 0, 1)}">S</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800" th:text="${student.fullName ?: 'Name not set'}"></h3>
+                        <p class="text-slate-500 text-sm mt-0.5 font-mono" th:text="${student.rollNo}"></p>
+                        <div class="flex items-center gap-2 mt-2 flex-wrap">
+                            <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-medium" th:text="${student.branch ?: 'Branch N/A'}"></span>
+                            <span class="bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full font-medium" th:text="${student.batch ?: 'Batch N/A'}"></span>
+                            <span th:if="${student.placed}" class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-semibold">✅ Placed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- READ-ONLY Academic Info -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-1">Academic Info</h3>
+                <p class="text-xs text-slate-400 mb-4">Managed by Admin — contact your coordinator to update</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-400 mb-0.5">Roll Number 🔒</p>
+                        <p class="font-semibold text-slate-700 font-mono" th:text="${student.rollNo}"></p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-400 mb-0.5">Branch</p>
+                        <p class="font-semibold text-slate-700" th:text="${student.branch ?: 'N/A'}"></p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-400 mb-0.5">Batch</p>
+                        <p class="font-semibold text-slate-700" th:text="${student.batch ?: 'N/A'}"></p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-400 mb-0.5">Section</p>
+                        <p class="font-semibold text-slate-700" th:text="${student.section ?: 'N/A'}"></p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-400 mb-0.5">CGPA</p>
+                        <p class="font-semibold text-slate-700" th:text="${student.cgpa ?: 'N/A'}"></p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-slate-400 mb-0.5">Active Backlog</p>
+                        <p th:text="${student.activeBacklog ? 'Yes' : 'No'}"
+                           th:class="${student.activeBacklog} ? 'font-semibold text-red-600' : 'font-semibold text-green-600'"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EDITABLE Profile Form -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-1">Edit Profile</h3>
+                <p class="text-xs text-slate-400 mb-5">You can update contact info, links, and academic percentages</p>
+
+                <form th:action="@{/student/profile/update}" method="post" class="space-y-4">
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+                            <input type="text" name="fullName" th:value="${student.fullName}"
+                                   placeholder="Your full name"
+                                   class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Roll Number 🔒</label>
+                            <input type="text" th:value="${student.rollNo}" readonly
+                                   class="w-full border border-gray-100 bg-gray-50 rounded-lg px-3 py-2.5 text-sm text-slate-400 cursor-not-allowed"/>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Phone</label>
+                            <input type="text" name="phone" th:value="${student.phone}"
+                                   placeholder="10-digit mobile number"
+                                   class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+                            <input type="email" name="email" th:value="${student.email}"
+                                   placeholder="your@email.com"
+                                   class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Resume Link</label>
+                        <input type="url" name="resumeLink" th:value="${student.resumeLink}"
+                               placeholder="Google Drive / OneDrive shareable link"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">LinkedIn Profile</label>
+                            <input type="url" name="linkedinLink" th:value="${student.linkedinLink}"
+                                   placeholder="https://linkedin.com/in/..."
+                                   class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">GitHub Profile</label>
+                            <input type="url" name="githubLink" th:value="${student.githubLink}"
+                                   placeholder="https://github.com/..."
+                                   class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">10th Percentage (%)</label>
+                            <input type="number" name="percentage10" th:value="${student.percentage10}"
+                                   step="0.01" min="0" max="100" placeholder="e.g. 85.5"
+                                   class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">12th Percentage (%)</label>
+                            <input type="number" name="percentage12" th:value="${student.percentage12}"
+                                   step="0.01" min="0" max="100" placeholder="e.g. 78.0"
+                                   class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="bg-green-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-green-700 transition">
+                        💾 Save Profile
+                    </button>
+                </form>
+            </div>
+
+            <!-- Change Password -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-1">Change Password</h3>
+                <p class="text-sm text-slate-400 mb-5">Keep your account secure.</p>
+                <form th:action="@{/student/change-password}" method="post" class="space-y-4 max-w-md">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Current Password <span class="text-red-400">*</span></label>
+                        <input type="password" name="oldPassword" required placeholder="Enter current password"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">New Password <span class="text-red-400">*</span></label>
+                        <input type="password" name="newPassword" id="newPwd" required minlength="6" placeholder="Min. 6 characters"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Confirm Password <span class="text-red-400">*</span></label>
+                        <input type="password" name="confirmPassword" id="confirmPwd" required placeholder="Re-enter new password"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-green-400"/>
+                        <p id="pwdWarning" class="text-xs text-red-500 mt-1 hidden">Passwords do not match.</p>
+                    </div>
+                    <button type="submit" id="pwdBtn"
+                            class="bg-slate-700 text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-800 transition">
+                        🔒 Update Password
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    const newPwd     = document.getElementById('newPwd');
+    const confirmPwd = document.getElementById('confirmPwd');
+    const warning    = document.getElementById('pwdWarning');
+    const btn        = document.getElementById('pwdBtn');
+    function check() {
+        if (!confirmPwd.value) { warning.classList.add('hidden'); btn.disabled = false; return; }
+        const mismatch = newPwd.value !== confirmPwd.value;
+        warning.classList.toggle('hidden', !mismatch);
+        btn.disabled = mismatch;
+        btn.classList.toggle('opacity-50', mismatch);
+        btn.classList.toggle('cursor-not-allowed', mismatch);
+    }
+    newPwd.addEventListener('input', check);
+    confirmPwd.addEventListener('input', check);
+</script>
+</body>
+</html>

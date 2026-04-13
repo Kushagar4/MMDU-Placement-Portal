@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Settings — MMDU Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col flex-shrink-0">
+        <div class="px-6 py-5 border-b border-slate-700">
+            <h1 class="text-lg font-bold">MMDU Portal</h1>
+            <p class="text-xs text-slate-400 mt-1">Training & Placement Dept.</p>
+        </div>
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-purple-500 flex items-center justify-center text-sm font-bold">AD</div>
+            <div>
+                <p class="text-sm font-semibold" th:text="${username}">Admin</p>
+                <p class="text-xs text-slate-400">ROLE_ADMIN</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1">
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-2">Main</p>
+            <a href="/admin/dashboard"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>📊</span> Dashboard
+            </a>
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-4">Placement</p>
+            <a href="/admin/jobs"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>💼</span> My Job Drives
+            </a>
+            <a href="/admin/students"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>👨‍🎓</span> Students
+            </a>
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-4">System</p>
+            <a href="/admin/settings"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white bg-white/15 border-l-4 border-purple-400 transition">
+                <span>⚙️</span> Settings
+            </a>
+        </nav>
+        <div class="px-3 py-4 border-t border-slate-700">
+            <a href="/logout"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-900/20 transition">
+                <span>🚪</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-white border-b px-8 py-4 sticky top-0 z-10">
+            <h2 class="text-xl font-bold text-slate-800">Settings</h2>
+            <p class="text-sm text-slate-500">Manage your account</p>
+        </header>
+
+        <div class="p-8 max-w-2xl space-y-6">
+
+            <!-- Flash -->
+            <div th:if="${success}"
+                 class="bg-green-50 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg text-sm"
+                 th:text="${success}"></div>
+            <div th:if="${error}"
+                 class="bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg text-sm"
+                 th:text="${error}"></div>
+
+            <!-- First Login Banner -->
+            <div th:if="${firstLogin}"
+                 class="bg-yellow-50 border-l-4 border-yellow-500 text-yellow-800 px-4 py-3 rounded-lg text-sm">
+                🔐 <strong>First Login Detected!</strong> Please change your password before using the portal.
+            </div>
+
+            <!-- Account Info -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-full bg-purple-500 flex items-center justify-center text-white text-xl font-bold">AD</div>
+                    <div>
+                        <p class="font-bold text-slate-800 text-base" th:text="${username}">admin</p>
+                        <span class="inline-block mt-1 bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded-full font-semibold">
+                            ROLE_ADMIN
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change Password -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-1">Change Password</h3>
+                <p class="text-sm text-slate-400 mb-5">Use a strong password.</p>
+
+                <form th:action="@{/admin/settings/change-password}"
+                      method="post" class="space-y-4 max-w-md">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">
+                            Current Password <span class="text-red-400">*</span>
+                        </label>
+                        <input type="password" name="oldPassword" required
+                               placeholder="Enter current password"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">
+                            New Password <span class="text-red-400">*</span>
+                        </label>
+                        <input type="password" name="newPassword" id="newPwd"
+                               required minlength="6" placeholder="Min. 6 characters"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">
+                            Confirm Password <span class="text-red-400">*</span>
+                        </label>
+                        <input type="password" name="confirmPassword" id="confirmPwd"
+                               required placeholder="Re-enter new password"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                        <p id="warning" class="text-xs text-red-500 mt-1 hidden">
+                            Passwords do not match.
+                        </p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-700">
+                        ⚠️ You will be logged out after changing your password.
+                    </div>
+                    <button type="submit" id="submitBtn"
+                            class="bg-purple-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-purple-700 transition">
+                        🔒 Update Password
+                    </button>
+                </form>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-4">Quick Navigation</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <a href="/admin/dashboard"
+                       class="flex items-center gap-3 p-3 rounded-xl bg-purple-50 hover:bg-purple-100 transition">
+                        <span class="text-xl">📊</span>
+                        <span class="text-sm font-semibold text-purple-700">Dashboard</span>
+                    </a>
+                    <a href="/admin/jobs"
+                       class="flex items-center gap-3 p-3 rounded-xl bg-blue-50 hover:bg-blue-100 transition">
+                        <span class="text-xl">💼</span>
+                        <span class="text-sm font-semibold text-blue-700">Job Drives</span>
+                    </a>
+                    <a href="/admin/students"
+                       class="flex items-center gap-3 p-3 rounded-xl bg-green-50 hover:bg-green-100 transition">
+                        <span class="text-xl">👨‍🎓</span>
+                        <span class="text-sm font-semibold text-green-700">Students</span>
+                    </a>
+                    <a href="/logout"
+                       class="flex items-center gap-3 p-3 rounded-xl bg-red-50 hover:bg-red-100 transition">
+                        <span class="text-xl">🚪</span>
+                        <span class="text-sm font-semibold text-red-700">Logout</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    const n = document.getElementById('newPwd');
+    const c = document.getElementById('confirmPwd');
+    const w = document.getElementById('warning');
+    const b = document.getElementById('submitBtn');
+    function check() {
+        if (!c.value) {
+            w.classList.add('hidden');
+            b.disabled = false;
+            b.classList.remove('opacity-50', 'cursor-not-allowed');
+            return;
+        }
+        const bad = n.value !== c.value;
+        w.classList.toggle('hidden', !bad);
+        b.disabled = bad;
+        b.classList.toggle('opacity-50', bad);
+        b.classList.toggle('cursor-not-allowed', bad);
+    }
+    n.addEventListener('input', check);
+    c.addEventListener('input', check);
+</script>
+</body>
+</html>

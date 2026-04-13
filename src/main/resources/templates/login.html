@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MMDU Placement Portal — Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #1F3864;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            width: 380px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        h2 { color: #1F3864; text-align: center; margin-bottom: 6px; }
+        p.sub { text-align: center; color: #777; margin-bottom: 28px; font-size: 14px; }
+        label { display: block; font-size: 13px; color: #444; margin-bottom: 6px; }
+        input {
+            width: 100%; padding: 11px 14px;
+            border: 1.5px solid #ddd; border-radius: 8px;
+            font-size: 14px; margin-bottom: 18px;
+        }
+        input:focus { outline: none; border-color: #2E5096; }
+        button {
+            width: 100%; padding: 12px;
+            background: #1F3864; color: white;
+            border: none; border-radius: 8px;
+            font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+        button:hover { background: #2E5096; }
+        .alert-error {
+            background: #FFEBEE; color: #C62828;
+            padding: 10px 14px; border-radius: 8px;
+            margin-bottom: 16px; font-size: 13px;
+            border-left: 4px solid #C62828;
+        }
+        .alert-success {
+            background: #E8F5E9; color: #2E7D32;
+            padding: 10px 14px; border-radius: 8px;
+            margin-bottom: 16px; font-size: 13px;
+            border-left: 4px solid #2E7D32;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>MMDU Placement Portal</h2>
+    <p class="sub">Training & Placement Department</p>
+
+    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+    <div th:if="${message}" class="alert-success" th:text="${message}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <label>Username or Roll Number</label>
+        <input type="text" name="username" placeholder="Enter username" required autofocus/>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter password" required/>
+
+        <button type="submit">Login</button>
+    </form>
+</div>
+</body>
+</html>

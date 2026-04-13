@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Manage Students — MMDU Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col flex-shrink-0">
+        <div class="px-6 py-5 border-b border-slate-700">
+            <h1 class="text-lg font-bold">MMDU Portal</h1>
+            <p class="text-xs text-slate-400 mt-1">Training & Placement Dept.</p>
+        </div>
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-purple-500 flex items-center justify-center text-sm font-bold">AD</div>
+            <div>
+                <p class="text-sm font-semibold" th:text="${adminName}">Admin</p>
+                <p class="text-xs text-slate-400">ROLE_ADMIN</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-2">Main</p>
+            <a href="/admin/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>📊</span> Dashboard
+            </a>
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-4">Placement</p>
+            <a href="/admin/jobs" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>💼</span> My Job Drives
+            </a>
+            <a href="/admin/students" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white bg-white/15 border-l-4 border-purple-400 transition">
+                <span>👨‍🎓</span> Students
+            </a>
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-4">System</p>
+            <a href="/admin/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>⚙️</span> Settings
+            </a>
+        </nav>
+        <div class="px-3 py-4 border-t border-slate-700">
+            <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-900/20 transition">
+                <span>🚪</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto">
+        <header class="bg-white border-b px-8 py-4 sticky top-0 z-10 flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">Manage Students</h2>
+                <p class="text-sm text-slate-500">Create and manage student accounts</p>
+            </div>
+            <button onclick="document.getElementById('createStudentModal').classList.remove('hidden')"
+                    class="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-purple-700 transition">
+                ➕ Add Student
+            </button>
+        </header>
+
+        <div class="p-8">
+
+            <!-- Flash Messages -->
+            <div th:if="${success}" class="bg-green-50 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm" th:text="${success}"></div>
+            <div th:if="${error}" class="bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm" th:text="${error}"></div>
+
+            <!-- QUOTA CARD -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-bold text-slate-700">Manual Creation Quota</h3>
+                        <p class="text-sm text-slate-500 mt-0.5">Contact SuperAdmin to increase your limit</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-2xl font-bold text-slate-800" th:text="${quotaUsed}">0</span>
+                        <span class="text-lg text-slate-400"> / </span>
+                        <span class="text-2xl font-bold text-slate-500" th:text="${quotaLimit}">30</span>
+                        <p class="text-xs text-slate-400 mt-1">Used / Total</p>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                    <div class="h-3 rounded-full transition-all"
+                         th:classappend="${quotaUsed >= quotaLimit} ? 'bg-red-500' : (${quotaLimit > 0 and quotaUsed >= quotaLimit * 0.8} ? 'bg-yellow-500' : 'bg-purple-500')"
+                         th:style="'width: ' + (${quotaLimit} > 0 ? (${quotaUsed} * 100 / ${quotaLimit}) : 0) + '%'"></div>
+                </div>
+                <div class="flex justify-between mt-2">
+                    <span class="text-xs text-slate-400" th:text="${quotaLimit - quotaUsed} + ' slots remaining'"></span>
+                    <span class="text-xs font-semibold"
+                          th:classappend="${quotaUsed >= quotaLimit} ? 'text-red-600' : 'text-purple-600'"
+                          th:text="${quotaLimit > 0 ? #numbers.formatDecimal(quotaUsed * 100.0 / quotaLimit, 0, 0) + '%' : '0%'}"></span>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-4">
+                <form method="get" action="/admin/students" class="flex gap-3">
+                    <input type="text" name="search" th:value="${search}"
+                           placeholder="Search by roll no or name..."
+                           class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-400"/>
+                    <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-purple-700 transition">🔍 Search</button>
+                    <a href="/admin/students" class="bg-gray-100 text-slate-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-200 transition">Clear</a>
+                </form>
+            </div>
+
+            <!-- Students Table -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <h3 class="font-bold text-slate-700">Students</h3>
+                    <span class="text-xs text-slate-400" th:text="${#lists.size(students)} + ' students'"></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">#</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Student</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Branch/Batch</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">CGPA</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Backlog</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Status</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Placed</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(students)}">
+                            <td colspan="8" class="text-center py-12 text-slate-400 italic">No students found.</td>
+                        </tr>
+                        <tr th:each="s, stat : ${students}" class="border-t border-gray-50 hover:bg-gray-50 transition">
+                            <td class="px-4 py-3 text-slate-500" th:text="${stat.index + 1}"></td>
+                            <td class="px-4 py-3">
+                                <p class="font-semibold text-slate-800" th:text="${s.fullName != null ? s.fullName : '—'}"></p>
+                                <p class="text-xs text-slate-500 font-mono" th:text="${s.rollNo}"></p>
+                                <p class="text-xs text-slate-400" th:text="${s.email}"></p>
+                                <p class="text-xs text-slate-400" th:text="${s.phone != null ? s.phone : ''}"></p>
+                            </td>
+                            <td class="px-4 py-3">
+                                <p class="text-slate-700 font-medium" th:text="${s.branch != null ? s.branch : '—'}"></p>
+                                <p class="text-xs text-slate-400" th:text="${s.batch != null ? s.batch : ''}"></p>
+                                <p class="text-xs text-slate-400" th:text="${s.section != null ? 'Sec: ' + s.section : ''}"></p>
+                            </td>
+                            <td class="px-4 py-3 font-semibold text-slate-700" th:text="${s.cgpa != null ? s.cgpa : '—'}"></td>
+                            <td class="px-4 py-3">
+                                <span th:if="${s.activeBacklog}" class="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full">Yes</span>
+                                <span th:unless="${s.activeBacklog}" class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">No</span>
+                                <p class="text-xs text-slate-400 mt-0.5" th:if="${s.noofBacklog > 0}" th:text="${s.noofBacklog} + ' backlogs'"></p>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span th:if="${s.user.enabled}" class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">Active</span>
+                                <span th:unless="${s.user.enabled}" class="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full">Blocked</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span th:if="${s.placed}" class="bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full">✅ Placed</span>
+                                <span th:unless="${s.placed}" class="bg-gray-100 text-gray-500 text-xs px-2 py-0.5 rounded-full">Not yet</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex flex-wrap gap-1">
+                                    <!-- Edit -->
+                                    th:attr="data-id=${s.id},data-name=${s.fullName},data-branch=${s.branch},data-batch=${s.batch},data-section=${s.section},data-cgpa=${s.cgpa},data-phone=${s.phone},data-email=${s.email},data-backlog=${s.activeBacklog},data-noof=${s.noofBacklog}"
+                                    onclick="openEditModal(this.dataset.id,this.dataset.name,this.dataset.branch,this.dataset.batch,this.dataset.section,this.dataset.cgpa,this.dataset.phone,this.dataset.email,this.dataset.backlog,this.dataset.noof)"
+                                            class="bg-blue-50 text-blue-700 border border-blue-200 text-xs px-2 py-1 rounded-lg hover:bg-blue-100 transition">
+                                        ✏️ Edit
+                                    </button>
+                                    <!-- Block/Unblock -->
+                                    <form th:action="@{/admin/students/{id}/toggle(id=${s.id})}" method="post">
+                                        <button type="submit"
+                                                th:text="${s.user.enabled} ? '🔒 Block' : '🔓 Unblock'"
+                                                th:class="${s.user.enabled} ? 'bg-orange-50 text-orange-700 border border-orange-200 text-xs px-2 py-1 rounded-lg hover:bg-orange-100 transition' : 'bg-green-50 text-green-700 border border-green-200 text-xs px-2 py-1 rounded-lg hover:bg-green-100 transition'">
+                                        </button>
+                                    </form>
+                                    <!-- Reset Password -->
+                                    <form th:action="@{/admin/students/{id}/reset-password(id=${s.id})}" method="post"
+                                          onsubmit="return confirm('Reset password for this student? New password will be sent via Email & SMS.')">
+                                        <button type="submit" class="bg-yellow-50 text-yellow-700 border border-yellow-200 text-xs px-2 py-1 rounded-lg hover:bg-yellow-100 transition">
+                                            🔑 Reset
+                                        </button>
+                                    </form>
+                                    <!-- View History -->
+                                    <a th:href="@{/admin/students/{id}/history(id=${s.id})}"
+                                       class="bg-slate-50 text-slate-700 border border-slate-200 text-xs px-2 py-1 rounded-lg hover:bg-slate-100 transition">
+                                        📋 History
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- CREATE STUDENT MODAL -->
+<div id="createStudentModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-8 w-full max-w-2xl shadow-2xl max-h-screen overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">Add Student Manually</h3>
+                <p class="text-sm text-slate-500 mt-1">Quota: <span class="font-semibold text-purple-600" th:text="${quotaUsed} + ' / ' + ${quotaLimit}"></span></p>
+            </div>
+            <button onclick="document.getElementById('createStudentModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+        </div>
+        <form th:action="@{/admin/students/create}" method="post" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Roll Number <span class="text-red-400">*</span></label>
+                    <input type="text" name="rollNo" required placeholder="e.g. 11232705"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+                    <input type="text" name="fullName" placeholder="Student full name"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                    <input type="email" name="email" placeholder="student@email.com"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Phone</label>
+                    <input type="text" name="phone" placeholder="10-digit number"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Branch</label>
+                    <select name="branch" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400">
+                        <option value="">Select</option>
+                        <option value="CSE">CSE</option><option value="ECE">ECE</option>
+                        <option value="ME">ME</option><option value="CE">CE</option>
+                        <option value="EE">EE</option><option value="IT">IT</option>
+                        <option value="MBA">MBA</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Batch</label>
+                    <input type="text" name="batch" placeholder="e.g. 2023-2027"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Section</label>
+                    <input type="text" name="section" placeholder="e.g. A"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">CGPA</label>
+                    <input type="number" name="cgpa" step="0.01" min="0" max="10" placeholder="e.g. 8.5"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">DOB <span class="text-slate-400 font-normal">(ddMMyyyy — password)</span></label>
+                    <input type="text" name="dob" placeholder="e.g. 15082005" maxlength="8"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="bg-blue-50 rounded-lg p-3 text-xs text-blue-700">
+                ℹ️ Default password = DOB (ddMMyyyy). If not provided, Roll Number is used. Student notified via Email & SMS.
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="submit" class="flex-1 bg-purple-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-purple-700 transition">✅ Create Account</button>
+                <button type="button" onclick="document.getElementById('createStudentModal').classList.add('hidden')"
+                        class="flex-1 bg-gray-100 text-slate-700 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- EDIT STUDENT MODAL -->
+<div id="editStudentModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-8 w-full max-w-2xl shadow-2xl max-h-screen overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-bold text-slate-800">Edit Student Profile</h3>
+            <button onclick="document.getElementById('editStudentModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+        </div>
+        <form id="editStudentForm" method="post" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+                    <input type="text" id="es_fullName" name="fullName"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                    <input type="email" id="es_email" name="email"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Phone</label>
+                    <input type="text" id="es_phone" name="phone"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">CGPA</label>
+                    <input type="number" id="es_cgpa" name="cgpa" step="0.01" min="0" max="10"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Branch</label>
+                    <select id="es_branch" name="branch"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400">
+                        <option value="">Select</option>
+                        <option value="CSE">CSE</option><option value="ECE">ECE</option>
+                        <option value="ME">ME</option><option value="CE">CE</option>
+                        <option value="EE">EE</option><option value="IT">IT</option>
+                        <option value="MBA">MBA</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Batch</label>
+                    <input type="text" id="es_batch" name="batch" placeholder="e.g. 2023-2027"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Section</label>
+                    <input type="text" id="es_section" name="section"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">No. of Backlogs</label>
+                    <input type="number" id="es_noofBacklog" name="noofBacklog" min="0"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div class="flex items-center gap-3 pt-6">
+                    <input type="checkbox" id="es_activeBacklog" name="activeBacklog" value="true" class="w-4 h-4 rounded"/>
+                    <label for="es_activeBacklog" class="text-sm font-medium text-slate-700">Active Backlog</label>
+                </div>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="submit" class="flex-1 bg-purple-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-purple-700 transition">💾 Save Changes</button>
+                <button type="button" onclick="document.getElementById('editStudentModal').classList.add('hidden')"
+                        class="flex-1 bg-gray-100 text-slate-700 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(id, fullName, branch, batch, section, cgpa, phone, email, activeBacklog, noofBacklog) {
+        document.getElementById('editStudentForm').action = '/admin/students/' + id + '/edit';
+        document.getElementById('es_fullName').value    = fullName    || '';
+        document.getElementById('es_email').value       = email       || '';
+        document.getElementById('es_phone').value       = phone       || '';
+        document.getElementById('es_cgpa').value        = (cgpa !== null && cgpa !== 'null') ? cgpa : '';
+        document.getElementById('es_branch').value      = branch      || '';
+        document.getElementById('es_batch').value       = batch       || '';
+        document.getElementById('es_section').value     = section     || '';
+        document.getElementById('es_noofBacklog').value = noofBacklog || 0;
+        document.getElementById('es_activeBacklog').checked = (activeBacklog === true || activeBacklog === 'true');
+        document.getElementById('editStudentModal').classList.remove('hidden');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>My Job Drives — MMDU Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col flex-shrink-0">
+        <div class="px-6 py-5 border-b border-slate-700">
+            <h1 class="text-lg font-bold">MMDU Portal</h1>
+            <p class="text-xs text-slate-400 mt-1">Training & Placement Dept.</p>
+        </div>
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-purple-500 flex items-center justify-center text-sm font-bold">AD</div>
+            <div>
+                <p class="text-sm font-semibold" th:text="${adminName}">Admin</p>
+                <p class="text-xs text-slate-400">ROLE_ADMIN</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1">
+            <p class="text-xs text-slate-500 uppercase px-3 mb-2 mt-2">Menu</p>
+            <a href="/admin/dashboard"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>📊</span> Dashboard
+            </a>
+            <a href="/admin/jobs"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white bg-white/15 border-l-4 border-purple-400 transition">
+                <span>💼</span> My Job Drives
+            </a>
+            <a href="/admin/settings"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">
+                <span>⚙️</span> Settings
+            </a>
+        </nav>
+        <div class="px-3 py-4 border-t border-slate-700">
+            <a href="/logout"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-900/20 transition">
+                <span>🚪</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto">
+
+        <header class="bg-white border-b px-8 py-4 sticky top-0 z-10 flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">My Job Drives</h2>
+                <p class="text-sm text-slate-500">Manage job drives you have posted</p>
+            </div>
+            <button onclick="document.getElementById('createModal').classList.remove('hidden')"
+                    class="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-purple-700 transition">
+                ➕ Post New Job
+            </button>
+        </header>
+
+        <div class="p-8">
+
+            <!-- Flash Messages -->
+            <div th:if="${success}"
+                 class="bg-green-50 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm"
+                 th:text="${success}"></div>
+            <div th:if="${error}"
+                 class="bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm"
+                 th:text="${error}"></div>
+
+            <!-- Jobs Table -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <h3 class="font-bold text-slate-700">All My Jobs</h3>
+                    <span class="text-xs text-slate-400"
+                          th:text="${#lists.size(jobs)} + ' drives posted'"></span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">#</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Company</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Role</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">CTC</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Min CGPA</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Last Date</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Mode</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Status</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(jobs)}">
+                            <td colspan="9" class="text-center py-12 text-slate-400 italic">
+                                No job drives posted yet.
+                                <button onclick="document.getElementById('createModal').classList.remove('hidden')"
+                                        class="text-purple-500 hover:underline ml-1">
+                                    Post one now →
+                                </button>
+                            </td>
+                        </tr>
+                        <tr th:each="job, stat : ${jobs}"
+                            class="border-t border-gray-50 hover:bg-gray-50 transition">
+                            <td class="px-4 py-3 text-slate-500"
+                                th:text="${stat.index + 1}"></td>
+                            <td class="px-4 py-3 font-semibold text-slate-800"
+                                th:text="${job.companyName}"></td>
+                            <td class="px-4 py-3 text-slate-600"
+                                th:text="${job.jobRole}"></td>
+                            <td class="px-4 py-3 text-green-700 font-medium"
+                                th:text="${job.ctc != null ? job.ctc + ' LPA' : '—'}"></td>
+                            <td class="px-4 py-3 text-slate-600"
+                                th:text="${job.minCgpa != null ? job.minCgpa : '—'}"></td>
+                            <td class="px-4 py-3 text-slate-500"
+                                th:text="${job.lastDateToApply != null ? job.lastDateToApply : '—'}"></td>
+                            <td class="px-4 py-3">
+                                <span class="bg-blue-50 text-blue-700 text-xs px-2 py-0.5 rounded-full"
+                                      th:text="${job.driveMode}"></span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span th:if="${job.status == 'OPEN'}"
+                                      class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-semibold">
+                                    OPEN
+                                </span>
+                                <span th:unless="${job.status == 'OPEN'}"
+                                      class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full font-semibold">
+                                    CLOSED
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <!-- View Applicants -->
+                                    <a th:href="@{/admin/jobs/{id}/applicants(id=${job.id})}"
+                                       class="bg-blue-50 text-blue-700 border border-blue-200 text-xs px-3 py-1.5 rounded-lg hover:bg-blue-100 transition">
+                                        👥 Applicants
+                                    </a>
+                                    <!-- Edit -->
+                                    th:attr="data-id=${job.id},data-company=${job.companyName},data-role=${job.jobRole},data-ctc=${job.ctc},data-cgpa=${job.minCgpa},data-branches=${job.eligibleBranches},data-batches=${job.eligibleBatches},data-lastdate=${job.lastDateToApply},data-mode=${job.driveMode},data-backlog=${job.backlogAllowed}"
+                                    onclick="openEditModal(this.dataset.id,this.dataset.company,this.dataset.role,this.dataset.ctc,this.dataset.cgpa,this.dataset.branches,this.dataset.batches,this.dataset.lastdate,this.dataset.mode,this.dataset.backlog)"
+                                            class="bg-slate-50 text-slate-700 border border-slate-200 text-xs px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">
+                                        ✏️ Edit
+                                    </button>
+                                    <!-- Close -->
+                                    <form th:if="${job.status == 'OPEN'}"
+                                          th:action="@{/admin/jobs/{id}/close(id=${job.id})}"
+                                          method="post">
+                                        <button type="submit"
+                                                class="bg-yellow-50 text-yellow-700 border border-yellow-200 text-xs px-3 py-1.5 rounded-lg hover:bg-yellow-100 transition">
+                                            Close
+                                        </button>
+                                    </form>
+                                    <!-- Delete -->
+                                    <form th:action="@{/admin/jobs/{id}/delete(id=${job.id})}"
+                                          method="post"
+                                          onsubmit="return confirm('Delete this job drive?')">
+                                        <button type="submit"
+                                                class="bg-red-50 text-red-700 border border-red-200 text-xs px-3 py-1.5 rounded-lg hover:bg-red-100 transition">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ── CREATE JOB MODAL ─────────────────────────────────────── -->
+<div id="createModal"
+     class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-8 w-full max-w-2xl shadow-2xl max-h-screen overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-bold text-slate-800">Post New Job Drive</h3>
+            <button onclick="document.getElementById('createModal').classList.add('hidden')"
+                    class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+        </div>
+
+        <form th:action="@{/admin/jobs/create}" method="post" class="space-y-4">
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">
+                        Company Name <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="companyName" required
+                           placeholder="e.g. TCS"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">
+                        Job Role <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="jobRole" required
+                           placeholder="e.g. Software Engineer"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    Job Description
+                </label>
+                <textarea name="jobDescription" rows="3"
+                          placeholder="Role description, responsibilities..."
+                          class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">CTC (LPA)</label>
+                    <input type="number" name="ctc" step="0.1"
+                           placeholder="e.g. 6.5"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Min CGPA</label>
+                    <input type="number" name="minCgpa" step="0.1" min="0" max="10"
+                           placeholder="e.g. 7.0"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">
+                        Eligible Branches
+                    </label>
+                    <input type="text" name="eligibleBranches"
+                           placeholder="e.g. CSE,ECE,IT"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">
+                        Eligible Batches
+                    </label>
+                    <input type="text" name="eligibleBatches"
+                           placeholder="e.g. 2023-2027"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">
+                        Last Date to Apply
+                    </label>
+                    <input type="date" name="lastDateToApply"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">
+                        Drive Mode
+                    </label>
+                    <select name="driveMode"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400">
+                        <option value="OFFLINE">OFFLINE</option>
+                        <option value="ONLINE">ONLINE</option>
+                        <option value="HYBRID">HYBRID</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <input type="checkbox" name="backlogAllowed"
+                       id="backlogAllowed" value="true"
+                       class="w-4 h-4 rounded"/>
+                <label for="backlogAllowed"
+                       class="text-sm text-slate-700">
+                    Backlog Allowed
+                </label>
+            </div>
+
+            <div class="bg-blue-50 rounded-lg p-3 text-xs text-blue-700">
+                ℹ️ Eligible students will be notified via email automatically.
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button type="submit"
+                        class="flex-1 bg-purple-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-purple-700 transition">
+                    🚀 Post Job Drive
+                </button>
+                <button type="button"
+                        onclick="document.getElementById('createModal').classList.add('hidden')"
+                        class="flex-1 bg-gray-100 text-slate-700 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ── EDIT JOB MODAL ─────────────────────────────────────── -->
+<div id="editModal"
+     class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-8 w-full max-w-2xl shadow-2xl max-h-screen overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-bold text-slate-800">Edit Job Drive</h3>
+            <button onclick="document.getElementById('editModal').classList.add('hidden')"
+                    class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+        </div>
+        <form id="editForm" method="post" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Company Name <span class="text-red-400">*</span></label>
+                    <input type="text" id="edit_companyName" name="companyName" required
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Job Role <span class="text-red-400">*</span></label>
+                    <input type="text" id="edit_jobRole" name="jobRole" required
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">CTC (LPA)</label>
+                    <input type="number" id="edit_ctc" name="ctc" step="0.1"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Min CGPA</label>
+                    <input type="number" id="edit_minCgpa" name="minCgpa" step="0.1" min="0" max="10"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Eligible Branches</label>
+                    <input type="text" id="edit_eligibleBranches" name="eligibleBranches"
+                           placeholder="e.g. CSE,ECE,IT"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Eligible Batches</label>
+                    <input type="text" id="edit_eligibleBatches" name="eligibleBatches"
+                           placeholder="e.g. 2023-2027"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Last Date to Apply</label>
+                    <input type="date" id="edit_lastDate" name="lastDateToApply"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Drive Mode</label>
+                    <select id="edit_driveMode" name="driveMode"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-400">
+                        <option value="OFFLINE">OFFLINE</option>
+                        <option value="ONLINE">ONLINE</option>
+                        <option value="HYBRID">HYBRID</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="edit_backlogAllowed" name="backlogAllowed" value="true" class="w-4 h-4 rounded"/>
+                <label for="edit_backlogAllowed" class="text-sm text-slate-700">Backlog Allowed</label>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="submit"
+                        class="flex-1 bg-purple-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-purple-700 transition">
+                    💾 Save Changes
+                </button>
+                <button type="button"
+                        onclick="document.getElementById('editModal').classList.add('hidden')"
+                        class="flex-1 bg-gray-100 text-slate-700 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(id, company, role, ctc, minCgpa,
+                           branches, batches, lastDate, driveMode, backlog) {
+        document.getElementById('editForm').action = '/admin/jobs/' + id + '/edit';
+        document.getElementById('edit_companyName').value     = company   || '';
+        document.getElementById('edit_jobRole').value          = role      || '';
+        document.getElementById('edit_ctc').value              = (ctc !== null && ctc !== undefined) ? ctc : '';
+        document.getElementById('edit_minCgpa').value          = (minCgpa !== null && minCgpa !== undefined) ? minCgpa : '';
+        document.getElementById('edit_eligibleBranches').value = branches  || '';
+        document.getElementById('edit_eligibleBatches').value  = batches   || '';
+        document.getElementById('edit_lastDate').value         = lastDate  || '';
+        document.getElementById('edit_driveMode').value        = driveMode || 'OFFLINE';
+        document.getElementById('edit_backlogAllowed').checked = (backlog === true || backlog === 'true');
+        document.getElementById('editModal').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
